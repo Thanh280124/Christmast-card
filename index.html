@@ -46,8 +46,13 @@ h1{font-family:'Dancing Script',cursive;font-size:clamp(30px,9vw,42px);line-heig
 .polaroid{position:relative;width:72%;margin:18px auto 4px;background:#fff;padding:10px 10px 8px;border-radius:3px;box-shadow:0 8px 20px #0004;transform:rotate(-3deg) scale(.6);opacity:0;transition:opacity 1s,transform 1s cubic-bezier(.2,1.4,.4,1)}
 .polaroid.on{opacity:1;transform:rotate(-3deg)}
 .polaroid::before{content:"";position:absolute;top:-10px;left:50%;width:60px;height:18px;margin-left:-30px;background:#f5c76b99;transform:rotate(3deg)}
-.ph{aspect-ratio:1;background:linear-gradient(135deg,#ffd1dc,#ffe9d6) center/cover;display:grid;place-items:center;font-size:44px}
-#cap{font-family:'Dancing Script',cursive;font-size:20px;padding-top:6px;color:var(--ink)}
+.ph{position:relative;aspect-ratio:1;overflow:hidden;background:#ffe9d6}
+.sl{position:absolute;inset:0;background:var(--g) center/cover;display:grid;place-items:center;font-size:52px;opacity:0;transform:scale(1.12);transition:opacity 1.2s,transform 4.5s ease-out}
+.sl.act{opacity:1;transform:scale(1)}
+.dots{display:flex;justify-content:center;gap:6px;padding-top:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#e8cfd5;transition:background .4s,transform .4s}
+.dots i.on{background:#c2294a;transform:scale(1.4)}
+#cap{font-family:'Dancing Script',cursive;font-size:20px;padding-top:6px;color:var(--ink);min-height:1.6em;transition:opacity .3s}
 .gift{display:none;margin:14px auto 0;font-size:44px;background:none;border:0;cursor:pointer;animation:shake 1.6s infinite}
 .gift.on{display:block}
 @keyframes shake{0%,70%,100%{transform:none}75%{transform:rotate(-12deg)}85%{transform:rotate(12deg)}}
@@ -100,7 +105,7 @@ h1{font-family:'Dancing Script',cursive;font-size:clamp(30px,9vw,42px);line-heig
     <h1>Giáng Sinh An Lành</h1>
     <div class="to" id="to"></div>
     <div class="msg" id="msg"></div>
-    <div class="polaroid" id="pol"><div class="ph">🌹</div><div id="cap"></div></div>
+    <div class="polaroid" id="pol"><div class="ph" id="ph"></div><div id="cap"></div><div class="dots" id="dots"></div></div>
     <div class="sig" id="sig"></div>
     <button class="gift" id="gift" aria-label="Mở quà">🎁</button>
     <div id="secret"></div>
@@ -119,12 +124,37 @@ const LINES = [
   "Anh yêu em nhiều hơn! ❤️"
 ];
 const FROM = "Anh Joan";
-const PHOTO = "";   // dán ảnh hai bạn (dạng data:image/...) vào đây
-const CAPTION = "Our Christmas 💕";
+// ẢNH: dán ảnh thật vào src (dạng data:image/jpeg;base64,...). Để trống thì hiện khung màu mẫu.
+const PHOTOS = [
+  {src:"first.jpg", emoji:"🌹", g:"#ffd1dc,#ffe9d6", cap:"Our Christmas 💕"},
+  {src:"second.jpg", emoji:"🎄", g:"#d4f1dc,#fff3c4", cap:"Những ngày bên em 🌸"},
+  {src:"third.jpg", emoji:"💖", g:"#e3d4ff,#ffd1dc", cap:"Mãi bên nhau ✨"}
+];
 const SECRET = "Em là điều ước Giáng Sinh\nđẹp nhất của anh. Anh yêu em! 💖";
-const phEl = document.querySelector('#pol .ph');
-if (PHOTO) { phEl.style.backgroundImage = `url(${PHOTO})`; phEl.textContent = ''; }
-document.getElementById('cap').textContent = CAPTION;
+const phEl = document.getElementById('ph'), capEl = document.getElementById('cap'), dotsEl = document.getElementById('dots');
+const slides = [], dots = [];
+PHOTOS.forEach(p => {
+  const d = document.createElement('div'); d.className = 'sl';
+  if (p.src) d.style.setProperty('--g', `url("${p.src}")`);
+  else { d.style.setProperty('--g', `linear-gradient(135deg,${p.g})`); d.textContent = p.emoji; }
+  phEl.appendChild(d); slides.push(d);
+  const i = document.createElement('i'); dotsEl.appendChild(i); dots.push(i);
+});
+let cur = -1, slideTimer;
+function showSlide(n) {
+  cur = (n + PHOTOS.length) % PHOTOS.length;
+  slides.forEach((s, k) => s.classList.toggle('act', k === cur));
+  dots.forEach((s, k) => s.classList.toggle('on', k === cur));
+  capEl.style.opacity = 0;
+  setTimeout(() => { capEl.textContent = PHOTOS[cur].cap; capEl.style.opacity = 1; }, 300);
+}
+function startShow() {
+  showSlide(0); clearInterval(slideTimer);
+  slideTimer = setInterval(() => showSlide(cur + 1), 3500);
+}
+document.getElementById('pol').addEventListener('click', () => {
+  showSlide(cur + 1); clearInterval(slideTimer); slideTimer = setInterval(() => showSlide(cur + 1), 3500);
+});
 
 document.getElementById('to').textContent = "Gửi " + HER_NAME + ",";
 const msg = document.getElementById('msg');
@@ -306,7 +336,7 @@ env.addEventListener('click', () => {
     env.style.display = 'none'; card.classList.add('show');
     garden.classList.add('go');
     [...msg.children].forEach((p, i) => setTimeout(() => { p.classList.add('on'); p.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 900 + i * 1400));
-    setTimeout(() => { const el = document.getElementById('pol'); el.classList.add('on'); el.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 900 + LINES.length * 1400);
+    setTimeout(() => { const el = document.getElementById('pol'); el.classList.add('on'); startShow(); el.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 900 + LINES.length * 1400);
     setTimeout(() => { const g = document.getElementById('sig'); g.classList.add('on'); document.getElementById('gift').classList.add('on'); g.scrollIntoView({behavior:'smooth', block:'end'}); }, 900 + LINES.length * 1400 + 1500);
   }, 1500);
 });
