@@ -15,7 +15,9 @@ html,body{height:100%;overflow:hidden}
 body{background:linear-gradient(160deg,var(--bg1),var(--bg2));color:var(--text);font-family:'Quicksand',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .lights{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:46px;display:flex;justify-content:space-around;z-index:4;pointer-events:none}
-.lights i{width:10px;height:14px;border-radius:50%;margin-top:calc(8px + (var(--n) % 3) * 6px);background:var(--c);box-shadow:0 0 12px 4px var(--c);animation:tw 1.6s ease-in-out infinite;animation-delay:var(--d)}
+.lights svg{display:block;width:100%;height:46px}
+.lights .hh{animation:hb 1.6s ease-in-out infinite}
+@keyframes hb{50%{opacity:.25}}
 @keyframes tw{50%{opacity:.25;transform:scale(.8)}}
 main{position:relative;height:100%;display:grid;place-items:center;padding:56px 18px 24vh;z-index:3}
 /* envelope */
@@ -163,12 +165,22 @@ document.getElementById('sig').textContent = FROM;
 
 // Đèn Noel
 const lights = document.getElementById('lights');
-const cols = ['#ff4d6d','#ffd166','#06d6a0','#4cc9f0'];
-for (let i = 0; i < 14; i++) {
-  const l = document.createElement('i');
-  l.style.cssText = `--c:${cols[i%4]};--d:${(i*0.23).toFixed(2)}s;--n:${i}`;
-  lights.appendChild(l);
+function buildLights() {
+  const W = innerWidth, n = Math.max(2, Math.round(W / 130)), sw = W / n;
+  const hc = ['#ff4d6d','#ff8fab','#ffffff','#e63946'];
+  let p = `M0 6`, h = '', c = 0;
+  for (let k = 0; k < n; k++) {
+    p += ` Q${k*sw + sw/2} 30 ${(k+1)*sw} 6`;
+    for (const t of [.17, .5, .83]) {
+      const x = k*sw + sw*t, y = 6 + 48*t*(1-t);
+      h += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+5}" stroke="#6b5a60" stroke-width="1.2"/>`;
+      h += `<path class="hh" style="animation-delay:${(c*0.25).toFixed(2)}s" d="M0,-3 C-2,-8 -9,-6 -9,0 C-9,6 -2,9 0,13 C2,9 9,6 9,0 C9,-6 2,-8 0,-3Z" fill="${hc[c%4]}" transform="translate(${x},${y+13})"/>`;
+      c++;
+    }
+  }
+  lights.innerHTML = `<svg viewBox="0 0 ${W} 46"><path d="${p}" fill="none" stroke="#6b5a60" stroke-width="1.5"/>${h}</svg>`;
 }
+buildLights(); addEventListener('resize', buildLights);
 
 // Hoa
 // Hoa tulip trắng
