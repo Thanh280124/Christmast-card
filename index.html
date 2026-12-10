@@ -363,5 +363,130 @@ function hearts(e) {
 }
 addEventListener('pointerdown', hearts);
 </script>
+<!-- BỔ SUNG: Trang trí cây thông trước khi mở thiệp. Không sửa code gốc. -->
+<style>
+#decorate-stage{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:56px 12px 12px;overflow:auto;background:rgba(12,28,25,.76);backdrop-filter:blur(4px)}
+#decorate-stage[hidden]{display:none}
+#decorate-stage .dt-panel{width:min(100%,420px);max-height:100%;overflow:auto;text-align:center;padding:14px 12px 18px;border:1px solid #f5c76b55;border-radius:22px;background:linear-gradient(155deg,#173b30f5,#301823f5);box-shadow:0 16px 50px #0006;color:#fff7ef}
+#decorate-stage h2{font-family:'Dancing Script',cursive;font-size:clamp(26px,7vw,36px);color:#ffe0a2;margin:5px 0}
+#decorate-stage p{font-size:13px;line-height:1.5;margin:6px 0}
+#dt-tree{display:block;width:100%;height:min(39vh,310px);height:min(39dvh,310px);margin:auto;touch-action:manipulation;cursor:crosshair;overflow:visible}
+#dt-tree .dt-bulb{opacity:0;transition:opacity .5s}
+#dt-tree.dt-lit .dt-bulb{opacity:1;animation:dt-twinkle 1.4s infinite alternate;filter:drop-shadow(0 0 5px #ffda83)}
+@keyframes dt-twinkle{to{opacity:.35}}
+#dt-tree .dt-item{pointer-events:none;transform-box:fill-box;transform-origin:center;animation:dt-pop .3s ease-out}
+@keyframes dt-pop{from{transform:scale(.15)}to{transform:scale(1)}}
+#dt-palette,#decorate-stage .dt-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:9px 0}
+#decorate-stage button{font:inherit;color:#fff7ef;background:#ffffff12;border:1px solid #ffffff44;border-radius:10px;padding:8px 11px;cursor:pointer;min-height:40px}
+#dt-palette button{font-size:23px;width:42px;padding:4px}
+#dt-palette button[aria-pressed=true]{border:2px solid #f5c76b;background:#f5c76b33}
+#decorate-stage button.dt-primary{background:#f5c76b;color:#522434;font-weight:700;border-color:#f5c76b}
+#decorate-stage button:disabled{opacity:.45;cursor:default}
+#decorate-stage button[hidden]{display:none}
+#dt-progress{width:160px;height:5px;margin:7px auto;background:#ffffff26;border-radius:5px;overflow:hidden}
+#dt-progress span{display:block;height:100%;width:0;background:#f5c76b;transition:width .25s}
+#dt-skip{font-size:12px!important;background:none!important;border:0!important;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){#dt-tree .dt-item,#dt-tree.dt-lit .dt-bulb{animation:none}}
+</style>
+<section id="decorate-stage" aria-label="Trang trí cây thông Noel">
+ <div class="dt-panel">
+  <div style="font-size:10px;letter-spacing:3px;color:#f5c76b">OUR LITTLE CHRISTMAS</div>
+  <h2>Cây thông của mình</h2>
+  <p>Em bé Bống ơi, trang trí cây thông nào! 💕</p>
+  <svg id="dt-tree" viewBox="0 0 340 350" aria-label="Cây thông Noel">
+   <defs><linearGradient id="dt-pine"><stop stop-color="#124b38"/><stop offset=".5" stop-color="#438b60"/><stop offset="1" stop-color="#14503b"/></linearGradient></defs>
+   <ellipse cx="170" cy="326" rx="147" ry="13" fill="#dcebe5" opacity=".8"/>
+   <rect x="156" y="278" width="28" height="48" rx="4" fill="#79513b"/>
+   <g fill="url(#dt-pine)" stroke="#407b5b" class="dt-branches">
+    <path d="M170 112 Q135 190 34 286 Q95 311 170 296 Q245 311 306 286 Q205 190 170 112Z"/>
+    <path d="M170 73 Q131 156 62 232 Q109 250 170 237 Q230 250 278 232 Q209 156 170 73Z"/>
+    <path d="M170 38 Q142 109 96 169 Q130 181 170 173 Q210 181 244 169 Q198 109 170 38Z"/>
+    <path d="M170 16 Q145 76 123 107 Q150 116 170 108 Q192 116 217 107 Q194 76 170 16Z"/>
+   </g>
+   <g fill="none" stroke="#e0f0e2" stroke-width="3" opacity=".75" stroke-linecap="round" pointer-events="none"><path d="M128 105 Q146 112 158 109 M181 111 Q198 113 210 106 M103 170 Q123 178 140 175 M194 176 Q217 178 237 169 M69 232 Q91 242 110 241 M230 242 Q253 243 271 231 M42 286 Q70 298 97 298 M242 298 Q274 297 299 286"/></g>
+   <g fill="none" stroke="#d7bb79" stroke-width="1.5" opacity=".55" pointer-events="none"><path d="M137 91 Q177 123 203 107 M109 151 Q168 198 231 171 M79 218 Q169 266 262 232"/></g>
+   <g id="dt-bulbs" pointer-events="none"></g><g id="dt-items" pointer-events="none"></g>
+   <g pointer-events="none"><rect x="43" y="296" width="49" height="30" rx="3" fill="#b84c67"/><path d="M63 296 H71 V326 H63Z M43 307 H92 V314 H43Z" fill="#f3c987"/><rect x="248" y="288" width="43" height="39" rx="3" fill="#cbab66"/><path d="M267 288 H273 V327 H267Z M248 300 H291 V306 H248Z" fill="#913c54"/></g>
+  </svg>
+  <p id="dt-status" aria-live="polite">Chọn một món đồ rồi chạm vào cây thông.</p>
+  <div id="dt-palette"></div>
+  <p id="dt-count">0 / 8 món đồ trang trí</p><div id="dt-progress"><span></span></div>
+  <div class="dt-actions"><button id="dt-undo">↶ Hoàn tác</button><button class="dt-primary" id="dt-light" disabled>✨ Thắp sáng</button></div>
+  <button class="dt-primary" id="dt-next" hidden>💌 Mở thiệp của anh</button>
+
+ </div>
+</section>
+<script>
+(()=>{
+ const stage=document.getElementById('decorate-stage'), tree=document.getElementById('dt-tree'), ns='http://www.w3.org/2000/svg';
+ const $=id=>document.getElementById('dt-'+id), palette=$('palette'), layer=$('items'), status=$('status');
+ const branches=[...tree.querySelectorAll('.dt-branches path')];
+ const choices=[['🔴','Quả châu'],['🎀','Nơ'],['❤️','Trái tim'],['🔔','Chuông'],['⭐','Ngôi sao'],['❄️','Bông tuyết'],['🩷','Tim hồng'],['🍬','Kẹo']];
+ let selected=0, items=[], lit=false;
+ // Giữ phong thư gốc nguyên vẹn, chỉ tạm khóa thao tác khi đang trang trí.
+ const originalEnv=document.getElementById('env'); originalEnv.inert=true;
+ choices.forEach(([emoji,name],i)=>{const b=document.createElement('button');b.textContent=emoji;b.title=name;b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(i===0));b.onclick=()=>{selected=i;[...palette.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));status.textContent='Đã chọn '+emoji+' — chạm vào cây nhé!';};palette.appendChild(b);});
+ for(let i=0;i<60;i++){const y=65+i*3.8,x=170+Math.sin(i*2.35)*(y-30)*.48;const p=tree.createSVGPoint();p.x=x;p.y=y;if(!branches.some(b=>b.isPointInFill(p)))continue;const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',2.7);c.setAttribute('fill',['#ffd480','#ff91b3','#fff7da','#ffc25a'][i%4]);c.setAttribute('class','dt-bulb');c.style.animationDelay=(i%7)*.23+'s';$('bulbs').appendChild(c);}
+ function update(){ $('count').textContent=items.length+' / 8 món đồ trang trí'+(items.length>=8?' · Hoàn thành!':'');$('progress').firstElementChild.style.width=Math.min(100,items.length/8*100)+'%';$('light').disabled=items.length<8||lit;$('undo').disabled=!items.length;$('next').hidden=!lit;}
+ tree.addEventListener('click',e=>{if(items.length>=48)return;const m=tree.getScreenCTM();if(!m)return;const p=tree.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse());let x=q.x,y=q.y;if(selected===4&&y<55&&Math.abs(x-170)<45){x=170;y=17;if(items.some(a=>a.top)){status.textContent='Ngôi sao đã ở trên đỉnh rồi!';return;}}else if(!branches.some(b=>b.isPointInFill(q))){status.textContent='Em chạm vào phần lá xanh nhé ♡';return;}
+ const t=document.createElementNS(ns,'text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('font-size',selected===4?29:23);t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','central');t.setAttribute('class','dt-item');t.textContent=choices[selected][0];layer.appendChild(t);items.push({node:t,top:selected===4&&y===17});update();status.textContent=items.length>=8?'Hãy thắp sáng nào.':'Trang trí thêm nhé ♡';});
+ function unlight(){lit=false;tree.classList.remove('dt-lit');$('light').textContent='✨ Thắp sáng';}
+ $('undo').onclick=()=>{if(items.length)items.pop().node.remove();if(items.length<8)unlight();update();status.textContent='Trang trí lại nào bé yêu';};
+ $('light').onclick=()=>{lit=true;tree.classList.add('dt-lit');$('light').textContent='✓ Cây đã sáng';status.textContent='Merry Christmas, Anh yêu em! 💖';update();if(typeof boom==='function'){for(let i=0;i<5;i++)setTimeout(()=>boom(innerWidth*(.15+Math.random()*.7),innerHeight*(.15+Math.random()*.4)),i*180);}};
+ function finish(open){stage.hidden=true;originalEnv.inert=false;if(open)originalEnv.click();else originalEnv.focus();}
+ $('next').onclick=()=>finish(true);$('skip').onclick=()=>finish(false);update();
+})();
+</script>
+
+<!-- BỔ SUNG 2: Bầu trời điều ước. -->
+<style>
+#xm-tools{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:10;display:flex;gap:8px}#xm-tools button,.xm-dialog button{font:600 13px 'Quicksand',sans-serif;cursor:pointer;border:1px solid #f5c76b88;border-radius:14px;background:#19382f;color:#fff4da;padding:10px 12px;box-shadow:0 4px 16px #0003}#xm-tools button{font-size:21px;padding:8px 11px}.xm-dialog{position:fixed;inset:0;margin:auto;width:min(92vw,420px);max-height:88dvh;overflow:auto;z-index:20;border:1px solid #f5c76b;border-radius:22px;background:linear-gradient(145deg,#132c36,#301824);color:#fff7ef;text-align:center;padding:20px;box-shadow:0 20px 70px #0009}.xm-dialog::backdrop{background:#080e17bc;backdrop-filter:blur(4px)}.xm-dialog h2{font-family:'Dancing Script',cursive;font-size:32px;color:#ffe0a2;margin:8px 0}.xm-dialog p{font-size:14px;line-height:1.6;margin:9px 0}.xm-close{float:right}.xm-dialog .xm-gold{background:#f5c76b;color:#522434}.xm-dialog textarea{display:block;width:100%;resize:vertical;min-height:70px;border-radius:12px;border:1px solid #f5c76b66;background:#ffffff12;color:white;padding:10px;font:inherit;margin:10px 0}.xm-sky{position:relative;clear:both;width:100%;aspect-ratio:1.25;background:radial-gradient(ellipse at bottom,#344866,#10182d 70%);border-radius:16px;overflow:hidden}.xm-sky svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.xm-sky .xm-star{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;box-shadow:none;color:#ffe9a7;font-size:25px;padding:4px;text-shadow:0 0 12px gold;min-width:34px;min-height:34px}.xm-star[aria-pressed=true]{color:#ff9bbd;text-shadow:0 0 14px #ff8bac}.xm-shoot{position:absolute;top:15%;left:85%;color:#fff;opacity:0;pointer-events:none}.xm-shoot.go{animation:xm-shoot 1.5s ease-out}.xm-shoot::after{content:'';position:absolute;left:8px;top:7px;width:75px;height:2px;background:linear-gradient(90deg,white,transparent);transform:rotate(-25deg);transform-origin:left}@keyframes xm-shoot{0%{opacity:0}15%{opacity:1}100%{opacity:0;transform:translate(-220px,105px)}}
+@media(prefers-reduced-motion:reduce){.xm-shoot.go{animation:none}}
+</style>
+<nav id="xm-tools" aria-label="Điều bất ngờ Giáng Sinh"><button id="xm-open-sky" aria-label="Bầu trời điều ước" title="Bầu trời điều ước">🌠</button></nav>
+<dialog id="xm-sky-dialog" class="xm-dialog"><button class="xm-close" aria-label="Đóng">✕</button><h2>Bầu trời của mình</h2><p>Chạm vào từng ngôi sao để biết thêm chi tiết ♡</p><div class="xm-sky" id="xm-sky-area"><svg viewBox="0 0 100 80" preserveAspectRatio="none"><polyline id="xm-heart-line" fill="none" stroke="#ffb4cc" stroke-width=".7" stroke-linejoin="round" opacity=".8"/></svg><span class="xm-shoot" id="xm-shoot">✦</span></div><p id="xm-star-message" aria-live="polite">0 ngôi sao đã mở</p><p id="xm-love" hidden style="color:#ffb4cc;font-family:'Dancing Script',cursive;font-size:28px">I love you, Bống. ❤️</p><textarea id="xm-wish" maxlength="500" placeholder="Điều ước Giáng Sinh của em..." aria-label="Điều ước của em"></textarea><button id="xm-send" class="xm-gold">🌠 Gửi điều ước lên trời</button></dialog>
+<script>
+(()=>{
+ const $=id=>document.getElementById('xm-'+id), sky=$('sky-dialog');
+ const coords=[[50,19],[70,10],[84,29],[75,49],[50,72],[25,49],[16,29],[30,10]];
+ const words=['Em là điều tuyệt vời nhất năm nay.','Anh mong em luôn cười thật tươi.','Mùa đông ấm hơn vì có em.','Anh luôn trân trọng những phút giây bên em.','Anh muốn cùng em đón nhiều mùa Giáng Sinh nữa.','Khi mệt mỏi, em cứ tựa vào anh nhé.','Anh thương em nhiều lắm','Anh yêu em nhiều hơn!'];
+ const seen=new Set();
+ function redraw(){const points=[];for(let i=0;i<8;i++){if(seen.has(i)&&seen.has((i+1)%8)){points.push(`M${coords[i].join(',')} L${coords[(i+1)%8].join(',')}`)}}let path=$('heart-path');path.setAttribute('d',points.join(' '));$('love').hidden=seen.size!==8;}
+ const line=$('heart-line'), path=document.createElementNS('http://www.w3.org/2000/svg','path');path.id='xm-heart-path';path.setAttribute('fill','none');path.setAttribute('stroke','#ffb4cc');path.setAttribute('stroke-width','.7');line.replaceWith(path);
+ coords.forEach(([x,y],i)=>{const b=document.createElement('button');b.className='xm-star';b.textContent='✦';b.style.left=x+'%';b.style.top=y/80*100+'%';b.setAttribute('aria-label','Ngôi sao '+(i+1));b.setAttribute('aria-pressed','false');b.onclick=()=>{seen.add(i);b.setAttribute('aria-pressed','true');$('star-message').textContent=words[i]+' ('+seen.size+'/8)';redraw();};$('sky-area').appendChild(b)});
+ try{$('wish').value=localStorage.getItem('xm-wish')||'';}catch(e){}
+ $('send').onclick=()=>{const wish=$('wish').value.trim();if(!wish){$('wish-status').textContent='Em viết một điều ước trước nhé ♡';return;}let saved=false;try{localStorage.setItem('xm-wish',wish);saved=true}catch(e){}const s=$('shoot');s.classList.remove('go');void s.offsetWidth;s.classList.add('go');$('wish-status').textContent=saved?'Điều ước đã được lưu trên thiết bị này. Mong điều ước của em thành hiện thực! ✨':'Điều ước đã thắp sáng bầu trời! Trình duyệt không cho phép lưu.';};
+ $('open-sky').onclick=()=>sky.showModal();
+ [sky].forEach(d=>{d.querySelector('.xm-close').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})});
+})();
+</script>
+
+
+<!-- NÂNG CẤP RIÊNG: hiệu ứng gửi điều ước -->
+<style>
+#xm-wish-show{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;z-index:100;background:radial-gradient(ellipse at 50% 70%,#273657,#090c20 78%);overflow:hidden;display:grid;place-items:center;color:#fff4db;text-align:center;padding:24px;isolation:isolate}#xm-wish-show[hidden]{display:none}#xm-wish-show .wish-comet{z-index:3}#xm-wish-show .wish-spark{z-index:3}#xm-wish-show .wish-copy{position:relative;z-index:2;max-width:460px;width:100%}#xm-wish-show h2{font-size:clamp(28px,7vw,46px);margin:12px 0;color:#ffe1a0}#xm-wish-show p{overflow-wrap:anywhere;white-space:pre-wrap;max-height:24vh;overflow:auto}#xm-wish-show .wish-note{animation:wish-rise 3.2s ease-in-out both;font-size:52px;filter:drop-shadow(0 0 22px gold)}#xm-wish-show .wish-done{animation:wish-reveal .8s both}#xm-wish-show button{margin-top:20px;background:#f5c76b;color:#522434}#xm-wish-show .wish-star{position:absolute;color:#fff;animation:wish-twinkle 1.8s infinite alternate;pointer-events:none}#xm-wish-show .wish-comet{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 12px 5px #ffe2a0;animation:wish-fly 2.4s ease-out both;pointer-events:none}#xm-wish-show .wish-comet:after{content:'';position:absolute;left:5px;top:3px;width:150px;height:4px;background:linear-gradient(90deg,#fff3ca,transparent);transform:rotate(145deg);transform-origin:left center}#xm-wish-show .wish-spark{position:absolute;left:50%;top:40%;color:#ffd98d;animation:wish-burst 2.5s ease-out both;pointer-events:none;font-size:20px;text-shadow:0 0 8px #fff}
+@keyframes wish-rise{0%{transform:translateY(45px) scale(.8);opacity:0}20%{opacity:1}65%{transform:translateY(-55px) scale(1.2);opacity:1}100%{transform:translateY(-230px) scale(.15);opacity:0}}@keyframes wish-fly{0%{transform:translate(0,0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(65vw,-48vh);opacity:0}}@keyframes wish-burst{0%{transform:translate(0,0) scale(.2);opacity:1}65%{opacity:1}100%{transform:translate(var(--wx),var(--wy)) scale(.5);opacity:0}}@keyframes wish-reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes wish-twinkle{to{opacity:.2}}
+</style>
+<script>
+(()=>{
+const dialog=document.getElementById('xm-sky-dialog'), send=document.getElementById('xm-send'), input=document.getElementById('xm-wish');
+const overlay=document.createElement('dialog');overlay.id='xm-wish-show';overlay.hidden=true;overlay.setAttribute('role','region');overlay.setAttribute('aria-label','Điều ước Giáng Sinh');document.body.appendChild(overlay);
+let timers=[];const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+function close(){timers.forEach(clearTimeout);timers=[];if(overlay.open)overlay.close();overlay.hidden=true;overlay.replaceChildren();if(dialog.open)send.focus();}
+dialog.addEventListener('close',close);overlay.addEventListener('cancel',e=>{e.preventDefault();close();});
+function add(cls,txt,parent=overlay){const el=document.createElement('div');el.className=cls;el.textContent=txt;parent.appendChild(el);return el;}
+send.addEventListener('click',()=>{const wish=input.value.trim();if(!wish)return;close();overlay.hidden=false;overlay.showModal();
+for(let i=0;i<65;i++){const e=add('wish-star',i%5===0?'✦':'·');e.style.left=(i*37%100)+'%';e.style.top=(i*53%100)+'%';e.style.fontSize=(9+i%13)+'px';e.style.animationDelay=-(i%10)/5+'s';}
+const copy=add('wish-copy','');const note=add('wish-note','💌',copy);const heading=document.createElement('h2');heading.textContent='Điều ước của em đã biến thành sao băng';copy.appendChild(heading);const text=document.createElement('p');text.textContent=wish;copy.appendChild(text);
+const skip=document.createElement('button');skip.textContent='Bỏ qua hiệu ứng';skip.style.cssText='position:absolute;bottom:24px;right:24px;z-index:5;border:1px solid #ffe1a0;border-radius:20px;padding:10px 16px;cursor:pointer';overlay.appendChild(skip);
+let finished=false;
+function finish(){if(finished)return;finished=true;timers.forEach(clearTimeout);timers=[];overlay.querySelectorAll('.wish-comet,.wish-spark').forEach(e=>e.remove());skip.remove();note.remove();heading.textContent='Điều ước đã được gửi!';heading.classList.add('wish-done');text.textContent='Mong điều ước của em thành hiện thực. Anh thương em! ❤️';text.classList.add('wish-done');const b=document.createElement('button');b.textContent='♡ Quay lại bầu trời';b.onclick=close;copy.appendChild(b);b.focus();}
+skip.onclick=finish;
+later(()=>{for(let i=0;i<5;i++){const c=add('wish-comet','');c.style.left=(4+i*8)+'%';c.style.top=(65+i*6)+'%';c.style.animationDelay=i*.14+'s';}},1600);later(()=>{for(let i=0;i<48;i++){const a=i*2.39996,r=65+(i%12)*13;const e=add('wish-spark',i%4===0?'♥':'✦');e.style.setProperty('--wx',Math.cos(a)*r+'px');e.style.setProperty('--wy',Math.sin(a)*r+'px');}},3900);
+later(finish,6800);
+});
+})();
+</script>
+
 </body>
 </html>
